@@ -3073,11 +3073,18 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Missing status or message parameter:
                   value:
                     success: false
-                    error: 'Match error: Failed Match.OneOf, Match.Maybe or Match.Optional validation'
+                    error: The 'status' or 'message' param is required
+                Unknown Body Property:
+                  value:
+                    success: false
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
                 Invalid expiresAt date:
                   value:
                     success: false
@@ -3093,6 +3100,7 @@ paths:
           ### Changelog
           | Version      | Description |
           | ---------------- | ------------|
+          |9.1.0            | Unknown top-level body fields return `400`. Validation error messages changed. |
           |8.6.0            | Added `expiresAt` request parameter for timed status expiration. |
           |1.2.0            | Added       |
       parameters:

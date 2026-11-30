@@ -632,6 +632,11 @@ paths:
 
         Register a guest user as a new omnichannel contact.
         Permission required: `view-l-room`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Unknown top-level body fields return `400`. Validation error messages changed. |
       operationId: post-api-v1-omnichannel-contact
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -702,11 +707,14 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: 'Match error: Missing key ''token'''
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -726,6 +734,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.1.0   | Unknown query parameters return `400`. Validation error messages changed. |
         | 8.9.0   | Removed the visitor `token` from the response. |
       operationId: get-api-v1-omnichannel-contact
       parameters:
@@ -795,6 +804,30 @@ paths:
                       visitorEmails:
                         - address: email@rocket.chat
                     success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Example 1:
+                  value:
+                    success: false
+                    error: 'must have required property ''contactId'' [error-invalid-params]'
+                    errorType: error-invalid-params
+                Example 2:
+                  value:
+                    success: false
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -823,6 +856,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.1.0   | Unknown query parameters return `400`. Validation error messages changed. |
         | 8.9.0   | Removed the visitor `token` from the response. |
       operationId: get-api-v1-contact.search
       parameters:
@@ -921,11 +955,14 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: error-invalid-params
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -3071,7 +3108,13 @@ paths:
   /api/v1/livechat/room:
     get:
       summary: Get or Create Omnichannel Rooms
-      description: 'Get the data of an existing room of a visitor. If a room doesn''t exist for the visitor, a new room is created.'
+      description: |-
+        Get the data of an existing room of a visitor. If a room doesn't exist for the visitor, a new room is created.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Unknown query parameters return `400`. Validation error messages changed. |
       operationId: get-api-v1-livechat-room
       parameters:
         - name: token
@@ -3345,11 +3388,19 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: 'Match error: Missing key ''token'''
+                    error: 'must have required property ''token'' [error-invalid-params]'
+                    errorType: error-invalid-params
+                Example 2:
+                  value:
+                    success: false
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
       tags:
         - Omnichannel Rooms
   /api/v1/livechat/room.close:
@@ -11867,11 +11918,19 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: 'Match error: Expected object, got undefined'
+                    error: 'must have required property ''unitData'' [error-invalid-params]'
+                    errorType: error-invalid-params
+                Example 2:
+                  value:
+                    success: false
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -11885,6 +11944,7 @@ paths:
         ### Changelog
         | Version      | Description |
         | ------------ | ------------|
+        |9.1.0         | Unknown top-level and `unitData` fields return `400`. Validation error messages changed. |
         |4.2.0         | Added       |
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -12116,6 +12176,25 @@ paths:
                     _updatedAt: '2021-12-06T14:40:59.478Z'
                     _id: o5zNtKy7BcTMgyXtm
                     success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Example 1:
+                  value:
+                    success: false
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -12129,6 +12208,7 @@ paths:
         ### Changelog
         | Version      | Description |
         | ------------ | ------------|
+        |9.1.0         | Unknown top-level body fields return `400`. Validation error messages changed. |
         |4.2.0         | Added       |
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -13372,15 +13452,19 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: 'Match error: Missing key ''visitor'''
+                    error: 'must have required property ''token'' [error-invalid-params]'
+                    errorType: error-invalid-params
                 Example 2:
                   value:
                     success: false
-                    error: 'Match error: Missing key ''token'' in field visitor'
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
       description: |-
         Register a visitor's information before creating a new Omnichannel room. You can set basic information such as name, phone, custom fields, and the initial department.
 
@@ -13389,6 +13473,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.1.0   | Unknown top-level body fields return `400`. Validation error messages changed. |
         | 8.4.0   | Added `externalIds` field to the visitor response. |
       requestBody:
         content:
@@ -14438,6 +14523,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.1.0   | Unknown top-level body fields return `400`. Validation error messages changed. |
         | 0.74.0  | Added       |
       operationId: post-api-v1-livechat-visitors.status
       responses:
@@ -14477,11 +14563,13 @@ paths:
                 Missing Token:
                   value:
                     success: false
-                    error: 'Match error: Missing key ''token'''
+                    error: 'must have required property ''token'' [error-invalid-params]'
+                    errorType: error-invalid-params
                 Missing Status:
                   value:
                     success: false
-                    error: 'Match error: Missing key ''status'''
+                    error: 'must have required property ''status'' [error-invalid-params]'
+                    errorType: error-invalid-params
                 Invalid Visitor Token:
                   value:
                     success: false
@@ -14490,11 +14578,13 @@ paths:
                 Invalid Field Type:
                   value:
                     success: false
-                    error: 'Match error: Expected string, got number in field token'
+                    error: 'must be string [error-invalid-params]'
+                    errorType: error-invalid-params
                 Unknown Body Property:
                   value:
                     success: false
-                    error: 'Match error: Unknown key in field department'
+                    error: 'must NOT have additional properties [error-invalid-params]'
+                    errorType: error-invalid-params
       requestBody:
         content:
           application/json:
