@@ -5067,8 +5067,9 @@ paths:
         ### Changelog
         | Version | Description            |
         | ------- | ---------------------- |
-        | 0.64.0  | Added                  |
+        | 9.1.0   | Added the `ignoreDiscussionOrigin` parameter. |
         | 0.67.0  | Added fields `limit`, `excludePinned`, `filesOnly` and `users` |
+        | 0.64.0  | Added                  |
       operationId: get-api-v1-rooms.cleanHistory
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
@@ -5107,10 +5108,16 @@ paths:
                   description: 'The amount of messages to prune. By default, the value is 0 (all).'
                 ignoreDiscussion:
                   type: boolean
-                  description: 'Determines if messages from discussions should be pruned. By default, the value is true.'
+                  default: false
+                  description: 'If true, discussions aren''t pruned. By default, the value is false.'
+                ignoreDiscussionOrigin:
+                  type: boolean
+                  default: false
+                  description: 'If true, keeps the message each discussion started from, and its file. Takes effect only when `ignoreDiscussion` is true. Applies to discussions started after the workspace was updated; older discussions are pruned as before. By default, the value is false.'
                 ignoreThreads:
                   type: boolean
-                  description: 'Determines if messages from threads should be pruned. By default, the value is true.'
+                  default: false
+                  description: 'If true, threads aren''t pruned. By default, the value is false.'
               required:
                 - roomId
                 - latest
