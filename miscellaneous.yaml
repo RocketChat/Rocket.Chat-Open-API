@@ -2040,7 +2040,16 @@ paths:
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: get-api-v1-calendar-events.list
-      description: Use this endpoint to view the list of your calendar events for a specific date.
+      description: |-
+        Use this endpoint to view the list of your calendar events for a specific date.
+
+        When the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> integration runs in server-to-server mode, it imports your Outlook events with `source` set to `outlook`. The response includes these events only if the workspace license includes the `outlook-calendar` module.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | License-gated Outlook-synced events. Added `source` and `seriesMasterId`. |
+        | 6.3.0   | Added |
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
@@ -2091,6 +2100,12 @@ paths:
                         type: boolean
                       _updatedAt:
                         type: string
+                      source:
+                        type: string
+                        description: The integration that owns the event. Set to `outlook` for events imported by the Microsoft Exchange server-to-server sync. Not present on events created in Rocket.Chat or imported by the legacy desktop integration.
+                      seriesMasterId:
+                        type: string
+                        description: The external ID of the recurring series that the event belongs to. Set on occurrences of recurring events imported by the Microsoft Exchange server-to-server sync.
                   success:
                     type: boolean
               examples:
@@ -2128,10 +2143,22 @@ paths:
                     success: false
                     error: 'must have required property ''id'' [error-invalid-params]'
                     errorType: error-invalid-params
+                Event not available:
+                  value:
+                    success: false
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: get-api-v1-calendar-events.info
-      description: Use this endpoint to get information about a specific calendar event.
+      description: |-
+        Use this endpoint to get information about a specific calendar event.
+
+        If the event was imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`) and the workspace license does not include the `outlook-calendar` module, the endpoint returns a `400` error.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added `source` and `seriesMasterId`. License-gated Outlook-synced events. |
+        | 6.3.0   | Added |
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
@@ -2165,10 +2192,36 @@ paths:
                   value:
                     id: 690b08674e7e8bcf6985b2d5
                     success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Managed by server sync:
+                  value:
+                    success: false
+                    error: error-calendar-managed-by-server-sync
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-calendar-events.create
-      description: Create a new calendar event.
+      description: |-
+        Create a new calendar event.
+
+        When the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> integration mode is set to server-to-server, the workspace syncs Outlook events on the server. In that mode, requests that include `externalId` fail with `error-calendar-managed-by-server-sync`. Requests without `externalId` still create a Rocket.Chat event.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added `error-calendar-managed-by-server-sync`. |
+        | 7.6.0   | Added `busy` parameter. |
+        | 6.3.0   | Added |
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
@@ -2243,10 +2296,24 @@ paths:
                     success: false
                     error: 'must have required property ''eventId'' [error-invalid-params]'
                     errorType: error-invalid-params
+                Owned by Outlook sync:
+                  value:
+                    success: false
+                    error: error-calendar-event-owned-by-outlook-sync
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-calendar-events.update
-      description: Update an existing calendar event.
+      description: |-
+        Update an existing calendar event.
+
+        You can't update events imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`). The request fails with `error-calendar-event-owned-by-outlook-sync`. Change these events in Outlook instead.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added `error-calendar-event-owned-by-outlook-sync`. |
+        | 7.6.0   | Added `busy` parameter. |
+        | 6.3.0   | Added |
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
@@ -2316,10 +2383,23 @@ paths:
                   value:
                     success: false
                     error: invalid-calendar-event
+                Owned by Outlook sync:
+                  value:
+                    success: false
+                    error: error-calendar-event-owned-by-outlook-sync
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-calendar-events.delete
-      description: Delete a specific calendar event.
+      description: |-
+        Delete a specific calendar event.
+
+        You can't delete events imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`). The request fails with `error-calendar-event-owned-by-outlook-sync`. Delete these events in Outlook instead.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added `error-calendar-event-owned-by-outlook-sync`. |
+        | 6.3.0   | Added |
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
@@ -2381,10 +2461,24 @@ paths:
                     success: false
                     error: 'must have required property ''externalId'' [error-invalid-params]'
                     errorType: error-invalid-params
+                Managed by server sync:
+                  value:
+                    success: false
+                    error: error-calendar-managed-by-server-sync
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-calendar-events.import
-      description: Use this endpoint to import an exteral calendar event.
+      description: |-
+        Use this endpoint to import an exteral calendar event.
+
+        When the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> integration mode is set to server-to-server, the workspace syncs Outlook events on the server and this endpoint fails with `error-calendar-managed-by-server-sync`.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added `error-calendar-managed-by-server-sync`. |
+        | 7.6.0   | Added `busy` parameter. |
+        | 6.3.0   | Added |
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
@@ -2430,6 +2524,1034 @@ paths:
                   description: Description8
                   reminderMinutesBeforeStart: 10
                   busy: true
+  /api/v1/exchange.testConnection:
+    post:
+      summary: Test Exchange Connection
+      tags:
+        - Exchange
+      operationId: post-api-v1-exchange.testConnection
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Test whether Rocket.Chat can connect to Microsoft Exchange with the workspace <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server settings.
+
+        Requires the `outlook-calendar` license module and the `test-admin-options` permission. Server-to-server sync must be enabled (`Outlook_Calendar_Enabled` on and Integration mode set to server-to-server).
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  provider:
+                    type: string
+                    description: The configured Exchange sync provider. Either `ews` or `graph`.
+                  message:
+                    type: string
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    provider: ews
+                    message: Exchange_Test_Connection_successful
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Server Sync Disabled:
+                  value:
+                    success: false
+                    error: Exchange_Server_Sync_Disabled
+                Not Configured:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_not_configured
+                Authentication Failed:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_authentication_failed
+                Authorization Failed:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_authorization_failed
+                Mailbox Not Found:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_mailbox_not_found
+                Connection Failed:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_connection_failed
+                Host Not Allowed:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_host_not_allowed
+                NTLM Unavailable:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_ntlm_unavailable
+                Endpoint Not Recognized:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_endpoint_not_recognized
+                Rate Limited:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_rate_limited
+                License Required:
+                  value:
+                    success: false
+                    error: 'This is an enterprise feature [error-action-not-allowed]'
+                    errorType: error-action-not-allowed
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Permission Error:
+                  value:
+                    success: false
+                    error: User does not have the permissions required for this action [error-unauthorized]
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Unexpected Response:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_unexpected_response
+                Sync State Invalid:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_sync_state_invalid
+
+  /api/v1/exchange.syncMyCalendar:
+    post:
+      summary: Sync My Exchange Calendar
+      tags:
+        - Exchange
+      operationId: post-api-v1-exchange.syncMyCalendar
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Sync the authenticated user's Outlook calendar into Rocket.Chat through the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server integration.
+
+        Requires the `outlook-calendar` license module. Server-to-server sync must be enabled. Rate limited to 5 requests per minute per user.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upserted:
+                    type: integer
+                  modified:
+                    type: integer
+                  deleted:
+                    type: integer
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    upserted: 2
+                    modified: 1
+                    deleted: 0
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Server Sync Disabled:
+                  value:
+                    success: false
+                    error: Exchange_Server_Sync_Disabled
+                Email Not Verified:
+                  value:
+                    success: false
+                    error: Exchange_Sync_email_not_verified
+                Mailbox Not Found:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_mailbox_not_found
+                Rate Limited:
+                  value:
+                    success: false
+                    error: Exchange_Test_Connection_rate_limited
+                Sync In Progress:
+                  value:
+                    success: false
+                    error: Exchange_Sync_in_progress
+                License Required:
+                  value:
+                    success: false
+                    error: 'This is an enterprise feature [error-action-not-allowed]'
+                    errorType: error-action-not-allowed
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Sync Failed:
+                  value:
+                    success: false
+                    error: Outlook_Sync_Failed
+
+  /api/v1/exchange.syncMyContacts:
+    post:
+      summary: Sync My Exchange Contacts
+      tags:
+        - Exchange
+      operationId: post-api-v1-exchange.syncMyContacts
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Sync the authenticated user's Outlook contacts into Rocket.Chat through the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server integration.
+
+        Requires the `outlook-calendar` license module. Server-to-server sync and contact sync must both be enabled (`Exchange_Contacts_Sync_Enabled`). Rate limited to 3 requests per minute per user.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  folders:
+                    type: integer
+                  upserted:
+                    type: integer
+                  modified:
+                    type: integer
+                  deleted:
+                    type: integer
+                  pruned:
+                    type: integer
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    folders: 1
+                    upserted: 12
+                    modified: 3
+                    deleted: 1
+                    pruned: 0
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Server Sync Disabled:
+                  value:
+                    success: false
+                    error: Exchange_Server_Sync_Disabled
+                Contacts Sync Disabled:
+                  value:
+                    success: false
+                    error: Exchange_Contacts_Sync_Disabled
+                Email Not Verified:
+                  value:
+                    success: false
+                    error: Exchange_Sync_email_not_verified
+                Sync In Progress:
+                  value:
+                    success: false
+                    error: Exchange_Sync_in_progress
+                License Required:
+                  value:
+                    success: false
+                    error: 'This is an enterprise feature [error-action-not-allowed]'
+                    errorType: error-action-not-allowed
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Sync Failed:
+                  value:
+                    success: false
+                    error: Outlook_contact_sync_failed
+
+  /api/v1/contacts.list:
+    get:
+      summary: List Contacts
+      tags:
+        - Contacts
+      operationId: get-api-v1-contacts.list
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        List the authenticated user's personal contacts. Returns local contacts created in Rocket.Chat. When the workspace license includes the `outlook-calendar` module, the response also includes contacts imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync and reports their count in `syncedTotal`.
+
+        Without the `outlook-calendar` module, Outlook-synced contacts are omitted and `syncedTotal` is `0`.
+
+        Sortable fields: `displayName`, `emails.address`, `phones.raw`, `categories`, `companyName`, `officeLocation`, `favorite`.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/count'
+        - $ref: '#/components/parameters/sort'
+        - schema:
+            type: string
+          in: query
+          name: text
+          description: Filter contacts by free-text search.
+          required: false
+        - schema:
+            type: boolean
+          in: query
+          name: favorite
+          description: When `true`, return only favorite contacts. When `false`, return only contacts that are not favorites.
+          required: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Contact'
+                  count:
+                    type: integer
+                  offset:
+                    type: integer
+                  total:
+                    type: integer
+                  syncedTotal:
+                    type: integer
+                    description: Number of Outlook-synced contacts owned by the caller. `0` without the `outlook-calendar` license.
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    items:
+                      - _id: 690c2b2d4e7e8bcf6985b3d8
+                        source: local
+                        displayName: John Doe
+                        givenName: John
+                        surname: Doe
+                        emails:
+                          - address: john.doe@example.com
+                            label: work
+                        phones:
+                          - raw: '+1 555 0100'
+                            e164: '+15550100'
+                            label: mobile
+                        favorite: true
+                        _updatedAt: '2025-11-05T07:53:43.420Z'
+                    count: 1
+                    offset: 0
+                    total: 1
+                    syncedTotal: 0
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Invalid Sort Keys:
+                  value:
+                    success: false
+                    error: error-invalid-sort-keys
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+
+  /api/v1/contacts.info:
+    get:
+      summary: Get Contact Info
+      tags:
+        - Contacts
+      operationId: get-api-v1-contacts.info
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Get one of the authenticated user's personal contacts by ID. Returns local contacts and, when the workspace license includes the `outlook-calendar` module, contacts imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync.
+
+        Without the `outlook-calendar` module, Outlook-synced contacts return `404`. Sync-only fields (`uid`, `externalId`, `folderId`, `lastSyncAt`) are never included in the response.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+        - schema:
+            type: string
+            example: 690c2b2d4e7e8bcf6985b3d8
+          in: query
+          name: contactId
+          description: Enter the contact ID.
+          required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact:
+                    $ref: '#/components/schemas/Contact'
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    contact:
+                      _id: 690c2b2d4e7e8bcf6985b3d8
+                      source: local
+                      displayName: John Doe
+                      givenName: John
+                      surname: Doe
+                      emails:
+                        - address: john.doe@example.com
+                      phones: []
+                      _updatedAt: '2025-11-05T07:53:43.420Z'
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Missing Contact ID:
+                  value:
+                    success: false
+                    error: 'must have required property ''contactId'' [error-invalid-params]'
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Not Found:
+                  value:
+                    success: false
+                    error: Resource not found
+
+  /api/v1/contacts.create:
+    post:
+      summary: Create Contact
+      tags:
+        - Contacts
+      operationId: post-api-v1-contacts.create
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Create a local personal contact for the authenticated user. The contact `source` is always `local`. `displayName` is built from `givenName` and optional `surname`.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - givenName
+              additionalProperties: false
+              properties:
+                givenName:
+                  type: string
+                  description: Enter the contact's given name. Required and must contain a non-whitespace character.
+                  minLength: 1
+                surname:
+                  type: string
+                  description: Enter the contact's surname.
+                companyName:
+                  type: string
+                  description: Enter the contact's company name.
+                emails:
+                  type: array
+                  maxItems: 10
+                  description: Up to 10 email addresses.
+                  items:
+                    type: object
+                    required:
+                      - address
+                    additionalProperties: false
+                    properties:
+                      address:
+                        type: string
+                      label:
+                        type: string
+                phones:
+                  type: array
+                  maxItems: 10
+                  description: Up to 10 phone numbers. When `raw` includes a resolvable country code, the response also includes `e164`.
+                  items:
+                    type: object
+                    required:
+                      - raw
+                    additionalProperties: false
+                    properties:
+                      raw:
+                        type: string
+                      label:
+                        type: string
+            examples:
+              Example 1:
+                value:
+                  givenName: John
+                  surname: Doe
+                  companyName: Example Corp
+                  emails:
+                    - address: john.doe@example.com
+                      label: work
+                  phones:
+                    - raw: '+1 555 0100'
+                      label: mobile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact:
+                    $ref: '#/components/schemas/Contact'
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    contact:
+                      _id: 690c2b2d4e7e8bcf6985b3d8
+                      source: local
+                      displayName: John Doe
+                      givenName: John
+                      surname: Doe
+                      companyName: Example Corp
+                      emails:
+                        - address: john.doe@example.com
+                          label: work
+                      phones:
+                        - raw: '+1 555 0100'
+                          e164: '+15550100'
+                          label: mobile
+                      _updatedAt: '2025-11-05T07:53:43.420Z'
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Missing Given Name:
+                  value:
+                    success: false
+                    error: 'must have required property ''givenName'' [error-invalid-params]'
+                Not Created:
+                  value:
+                    success: false
+                    error: error-contact-not-created
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+
+  /api/v1/contacts.update:
+    post:
+      summary: Update Contact
+      tags:
+        - Contacts
+      operationId: post-api-v1-contacts.update
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Update a local personal contact owned by the authenticated user. Contacts imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync cannot be updated and return `404` with `error-contact-not-found`.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contactId
+                - givenName
+              additionalProperties: false
+              properties:
+                contactId:
+                  type: string
+                  description: Enter the contact ID to update.
+                givenName:
+                  type: string
+                  description: Enter the contact's given name.
+                surname:
+                  type: string
+                  description: Enter the contact's surname. Omit the field to clear it.
+                companyName:
+                  type: string
+                  description: Enter the contact's company name.
+                emails:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: object
+                    required:
+                      - address
+                    additionalProperties: false
+                    properties:
+                      address:
+                        type: string
+                      label:
+                        type: string
+                phones:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: object
+                    required:
+                      - raw
+                    additionalProperties: false
+                    properties:
+                      raw:
+                        type: string
+                      label:
+                        type: string
+            examples:
+              Example 1:
+                value:
+                  contactId: 690c2b2d4e7e8bcf6985b3d8
+                  givenName: John
+                  surname: Renamed
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contact:
+                    $ref: '#/components/schemas/Contact'
+                  success:
+                    type: boolean
+              examples:
+                Example 1:
+                  value:
+                    contact:
+                      _id: 690c2b2d4e7e8bcf6985b3d8
+                      source: local
+                      displayName: John Renamed
+                      givenName: John
+                      surname: Renamed
+                      emails: []
+                      phones: []
+                      _updatedAt: '2025-11-05T08:10:00.000Z'
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Missing Contact ID:
+                  value:
+                    success: false
+                    error: 'must have required property ''contactId'' [error-invalid-params]'
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Not Found:
+                  value:
+                    success: false
+                    error: error-contact-not-found
+
+  /api/v1/contacts.delete:
+    post:
+      summary: Delete Contact
+      tags:
+        - Contacts
+      operationId: post-api-v1-contacts.delete
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Delete a local personal contact owned by the authenticated user. Contacts imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync cannot be deleted here and return `404` with `error-contact-not-found`.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contactId
+              additionalProperties: false
+              properties:
+                contactId:
+                  type: string
+                  description: Enter the contact ID to delete.
+                  example: 690c2b2d4e7e8bcf6985b3d8
+            examples:
+              Example 1:
+                value:
+                  contactId: 690c2b2d4e7e8bcf6985b3d8
+      responses:
+        '200':
+          $ref: '#/components/responses/trueSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Missing Contact ID:
+                  value:
+                    success: false
+                    error: 'must have required property ''contactId'' [error-invalid-params]'
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Not Found:
+                  value:
+                    success: false
+                    error: error-contact-not-found
+
+  /api/v1/contacts.favorite:
+    post:
+      summary: Favorite Contact
+      tags:
+        - Contacts
+      operationId: post-api-v1-contacts.favorite
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Mark or unmark a personal contact as favorite. Works for local contacts and for Outlook contacts synced with the Microsoft Graph provider. Contacts synced with EWS keep their favorite state in Outlook, so this endpoint returns `404` with `error-contact-not-found` for those contacts.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - contactId
+                - favorite
+              additionalProperties: false
+              properties:
+                contactId:
+                  type: string
+                  description: Enter the contact ID.
+                favorite:
+                  type: boolean
+                  description: Enter `true` to favorite the contact, or `false` to remove the favorite.
+            examples:
+              Example 1:
+                value:
+                  contactId: 690c2b2d4e7e8bcf6985b3d8
+                  favorite: true
+      responses:
+        '200':
+          $ref: '#/components/responses/trueSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Missing Favorite:
+                  value:
+                    success: false
+                    error: 'must have required property ''favorite'' [error-invalid-params]'
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Not Found:
+                  value:
+                    success: false
+                    error: error-contact-not-found
+
+  '/avatar/contact/{contactId}':
+    parameters:
+      - schema:
+          type: string
+        name: contactId
+        in: path
+        required: true
+        description: Enter the contact ID.
+        example: 690c2b2d4e7e8bcf6985b3d8
+    get:
+      summary: Get Contact Avatar
+      tags:
+        - Contacts
+      operationId: get-avatar-contact-contactId
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Return the avatar image for a personal contact. This route sits outside `/api/v1`, like user avatars.
+
+        Only the contact owner can fetch the image. Authenticate with `rc_uid` and `rc_token` as query parameters or cookies. Auth headers are not accepted.
+
+        If the contact has an uploaded avatar, that file is returned. Otherwise Rocket.Chat generates an SVG from the contact's `displayName` initials. Unknown contacts and contacts owned by another user return `404`.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.1.0   | Added |
+      parameters:
+        - schema:
+            type: string
+          in: query
+          name: rc_uid
+          description: The user ID of the contact owner. Required unless provided as a cookie.
+          required: false
+        - schema:
+            type: string
+          in: query
+          name: rc_token
+          description: The login token of the contact owner. Required unless provided as a cookie.
+          required: false
+        - schema:
+            type: string
+            example: png
+          in: query
+          name: format
+          description: 'Optional image format for the generated fallback avatar: `jpg`, `jpeg`, or `png`. Defaults to SVG.'
+          required: false
+      responses:
+        '200':
+          description: OK
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: Not Modified
+        '404':
+          description: Not Found
+
   '/api/apps/public/{app-id}/incoming':
     parameters:
       - schema:
@@ -2721,11 +3843,72 @@ tags:
   - name: Licenses
   - name: Mailer
   - name: Calendar Events
+  - name: Exchange
+  - name: Contacts
   - name: WhatsApp
   - name: Rasa App
   - name: Jitsi App
   
 components:
+  schemas:
+    Contact:
+      type: object
+      description: A personal contact returned by the Contacts API. Sync-only fields (`uid`, `externalId`, `folderId`, `lastSyncAt`) are never included.
+      properties:
+        _id:
+          type: string
+        source:
+          type: string
+          description: '`local` for contacts created in Rocket.Chat. `outlook` for contacts imported by Microsoft Exchange server-to-server sync.'
+          enum:
+            - local
+            - outlook
+        displayName:
+          type: string
+        givenName:
+          type: string
+        surname:
+          type: string
+        companyName:
+          type: string
+        officeLocation:
+          type: string
+        emails:
+          type: array
+          items:
+            type: object
+            properties:
+              address:
+                type: string
+              label:
+                type: string
+                description: Present on local contacts. Exchange imports may omit it.
+        phones:
+          type: array
+          items:
+            type: object
+            properties:
+              raw:
+                type: string
+              e164:
+                type: string
+                description: E.164 form when `raw` includes a resolvable country code.
+              label:
+                type: string
+        categories:
+          type: array
+          items:
+            type: string
+        favorite:
+          type: boolean
+        syncProvider:
+          type: string
+          description: Set on Outlook-synced contacts. Either `ews` or `graph`.
+          enum:
+            - ews
+            - graph
+        _updatedAt:
+          type: string
   parameters:
     offset:
       name: offset
