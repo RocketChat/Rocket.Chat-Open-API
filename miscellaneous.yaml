@@ -2044,7 +2044,7 @@ paths:
       description: |-
         Use this endpoint to view the list of your calendar events for a specific date.
 
-        When the <a href='https://docs.rocket.chat/docs/outlook-calendar' target='_blank'>Microsoft Exchange</a> integration runs in server-to-server mode, it imports your Outlook events with `source` set to `outlook`. The response includes these events only if the workspace license includes the `outlook-calendar` module.
+        When the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> integration runs in server-to-server mode, it imports your Outlook events with `source` set to `outlook`. The response includes these events only if the workspace license includes the `outlook-calendar` module.
 
         ### Changelog
         | Version | Description |
@@ -2154,7 +2154,7 @@ paths:
       description: |-
         Use this endpoint to get information about a specific calendar event.
 
-        If the event was imported by the <a href='https://docs.rocket.chat/docs/outlook-calendar' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`) and the workspace license does not include the `outlook-calendar` module, the endpoint returns a `400` error.
+        If the event was imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`) and the workspace license does not include the `outlook-calendar` module, the endpoint returns a `400` error.
 
         ### Changelog
         | Version | Description |
@@ -2217,7 +2217,7 @@ paths:
       description: |-
         Create a new calendar event.
 
-        When the <a href='https://docs.rocket.chat/docs/outlook-calendar' target='_blank'>Microsoft Exchange</a> integration mode is set to server-to-server, the workspace syncs Outlook events on the server. In that mode, requests that include `externalId` fail with `error-calendar-managed-by-server-sync`. Requests without `externalId` still create a Rocket.Chat event.
+        When the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> integration mode is set to server-to-server, the workspace syncs Outlook events on the server. In that mode, requests that include `externalId` fail with `error-calendar-managed-by-server-sync`. Requests without `externalId` still create a Rocket.Chat event.
 
         ### Changelog
         | Version | Description |
@@ -2309,7 +2309,7 @@ paths:
       description: |-
         Update an existing calendar event.
 
-        You can't update events imported by the <a href='https://docs.rocket.chat/docs/outlook-calendar' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`). The request fails with `error-calendar-event-owned-by-outlook-sync`. Change these events in Outlook instead.
+        You can't update events imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`). The request fails with `error-calendar-event-owned-by-outlook-sync`. Change these events in Outlook instead.
 
         ### Changelog
         | Version | Description |
@@ -2396,7 +2396,7 @@ paths:
       description: |-
         Delete a specific calendar event.
 
-        You can't delete events imported by the <a href='https://docs.rocket.chat/docs/outlook-calendar' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`). The request fails with `error-calendar-event-owned-by-outlook-sync`. Delete these events in Outlook instead.
+        You can't delete events imported by the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> server-to-server sync (`source` is `outlook`). The request fails with `error-calendar-event-owned-by-outlook-sync`. Delete these events in Outlook instead.
 
         ### Changelog
         | Version | Description |
@@ -2474,7 +2474,7 @@ paths:
       description: |-
         Use this endpoint to import an exteral calendar event.
 
-        When the <a href='https://docs.rocket.chat/docs/outlook-calendar' target='_blank'>Microsoft Exchange</a> integration mode is set to server-to-server, the workspace syncs Outlook events on the server and this endpoint fails with `error-calendar-managed-by-server-sync`.
+        When the <a href='https://docs.rocket.chat/docs/microsoft-exchange-integration' target='_blank'>Microsoft Exchange</a> integration mode is set to server-to-server, the workspace syncs Outlook events on the server and this endpoint fails with `error-calendar-managed-by-server-sync`.
 
         ### Changelog
         | Version | Description |
