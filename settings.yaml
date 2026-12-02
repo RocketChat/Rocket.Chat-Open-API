@@ -363,13 +363,14 @@ paths:
       summary: Update Settings in Bulk
       operationId: post-api-v1-settings
       description: |-
-        Updates multiple private workspace settings in a single request. 
+        Updates multiple private workspace settings in a single request.
 
         Permission required: `edit-privileged-setting`
 
         ### Changelog
         | Version      | Description |
         | ---------------- | ------------|
+        |9.1.0            | Added cron expression validation for cron-based settings. Invalid expressions return `error-setting-validation-failed`. |
         |8.6.0            | Added       |
       tags:
         - Settings
@@ -431,6 +432,11 @@ paths:
                     success: false
                     error: 'must have required property ''settings'' [error-invalid-params]'
                     errorType: error-invalid-params
+                Invalid Cron Expression:
+                  value:
+                    success: false
+                    error: LDAP_Background_Sync_Avatars_Interval_Invalid
+                    errorType: error-setting-validation-failed
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
