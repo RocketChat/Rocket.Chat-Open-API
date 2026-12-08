@@ -13,5 +13,4 @@ This repository contains YAML files for REST API endpoints, including:
 * Content Management
 * Statistics
 * Settings
-* Marketplace Apps
 * Miscellaneous
