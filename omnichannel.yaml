@@ -408,7 +408,7 @@ paths:
     get:
       summary: Get Agent Information
       description: |-
-        Get the Livechat agent data according to the path variables. To get the `rid` and `token` values, call the <a href="https://developer.rocket.chat/apidocs/get-rooms" target="_blank">Get Rooms</a> endpoint to retrieve the details of all rooms.
+        Get the Livechat agent data according to the path variables. To get the `rid` and `token` values, call the <a href="https://docs.rocket.chat/apidocs/get-rooms" target="_blank">Get Rooms</a> endpoint to retrieve the details of all rooms.
       operationId: get-api-v1-livechat-agent
       parameters:
         - name: rid
@@ -480,7 +480,7 @@ paths:
     get:
       summary: Get Next Agent Information
       description: |-
-        Get information about the next available agent for an incoming conversation. This endpoint returns the available agents who have not been assigned to any chat yet. To get the `token` value, call the <a href="https://developer.rocket.chat/apidocs/get-rooms" target="_blank">Get Rooms</a> endpoint to retrieve the details of all rooms.
+        Get information about the next available agent for an incoming conversation. This endpoint returns the available agents who have not been assigned to any chat yet. To get the `token` value, call the <a href="https://docs.rocket.chat/apidocs/get-rooms" target="_blank">Get Rooms</a> endpoint to retrieve the details of all rooms.
       operationId: get-api-v1-livechat-agent.next
       parameters:
         - name: token
@@ -628,7 +628,7 @@ paths:
     post:
       summary: Register or Update Omnichannel Contact
       description: |-
-        > **Note:** This endpoint will be replaced. Refer to the new API documentation for [registering](https://developer.rocket.chat/apidocs/register-omnichannel-contacts) and [updating](https://developer.rocket.chat/apidocs/update-omnichannel-contact) contact for updated usage and features.
+        > **Note:** This endpoint will be replaced. Refer to the new API documentation for [registering](https://docs.rocket.chat/apidocs/register-omnichannel-contacts) and [updating](https://docs.rocket.chat/apidocs/update-omnichannel-contact) contact for updated usage and features.
 
         Register a guest user as a new omnichannel contact.
         Permission required: `view-l-room`
@@ -724,7 +724,7 @@ paths:
     get:
       summary: Get Omnichannel Contact
       description: |-
-        > **Note:** This endpoint will be replaced. Refer to the [new API documentation](https://developer.rocket.chat/apidocs/get-omnichannel-contact) for updated usage and features.
+        > **Note:** This endpoint will be replaced. Refer to the [new API documentation](https://docs.rocket.chat/apidocs/get-omnichannel-contact) for updated usage and features.
 
         Get an Omnichannel contact by ID.
         Permission required: `view-l-room`.
@@ -838,7 +838,7 @@ paths:
     get:
       summary: Search Contacts
       description: |-
-        > **Note:** This endpoint will be replaced. Refer to the [new API documentation](https://developer.rocket.chat/apidocs/search-omnichannel-contacts) for updated usage and features.
+        > **Note:** This endpoint will be replaced. Refer to the [new API documentation](https://docs.rocket.chat/apidocs/search-omnichannel-contacts) for updated usage and features.
 
         Find contacts by name, email, phone number, or any custom field values stored in the database.
         Permission required: `view-l-room`.
@@ -1447,7 +1447,7 @@ paths:
         Next time, they use WhatsApp and they provide different details.
         By default, the values are overwritten. 
         If you choose to flag conflicts, the conflicting detail will be displayed and you can decide the values to keep.
-        You can flag conflicts in custom fields using the [custom fields endpoints](https://developer.rocket.chat/apidocs/send-custom-field-value) or the [Set Custom Field method](https://developer.rocket.chat/apidocs/livechatwidget-api)
+        You can flag conflicts in custom fields using the [custom fields endpoints](https://docs.rocket.chat/apidocs/send-custom-field-value) or the [Set Custom Field method](https://docs.rocket.chat/apidocs/livechatwidget-api)
         from the livechat widget API.
 
         Permission required: `update-livechat-contact`
@@ -2235,13 +2235,13 @@ paths:
                     visitorId:
                       type: string
                       description: |-
-                       Enter the visitor ID of the contact that you want to block. To get the visitor ID, you can use the <a href='https://developer.rocket.chat/apidocs/search-omnichannel-contacts' target='_blank'>Search Omnichannel Contacts</a> endpoint.
+                       Enter the visitor ID of the contact that you want to block. To get the visitor ID, you can use the <a href='https://docs.rocket.chat/apidocs/search-omnichannel-contacts' target='_blank'>Search Omnichannel Contacts</a> endpoint.
                       example: 68f0d2c201e202fefed83672
                     source:
                       type: object
                       required:
                         - type
-                      description: The source object contains the channels from which you want to block the contact. To get the room types, you can use the <a href='https://developer.rocket.chat/apidocs/view-omnichannel-room-sources' target='_blank'>View Omnichannel Room Sources</a> endpoint.
+                      description: The source object contains the channels from which you want to block the contact. To get the room types, you can use the <a href='https://docs.rocket.chat/apidocs/view-omnichannel-room-sources' target='_blank'>View Omnichannel Room Sources</a> endpoint.
                       properties:
                         type:
                           type: string
@@ -6421,7 +6421,7 @@ paths:
       description: |-
         Use this endpoint to archive a department. If a department is no longer needed but you want to retain it for future use, you can archive it.
 
-        Archiving a department also disables it and removes it from the list of departments. To view archived departments, use the <a href='https://developer.rocket.chat/apidocs/get-archived-departments' target='_blank'>Get Archived Departments</a> endpoint.
+        Archiving a department also disables it and removes it from the list of departments. To view archived departments, use the <a href='https://docs.rocket.chat/apidocs/get-archived-departments' target='_blank'>Get Archived Departments</a> endpoint.
 
         Permission required: `manage-livechat-departments`
       parameters:
@@ -6468,7 +6468,7 @@ paths:
           $ref: '#/components/responses/permissionError'
       operationId: post-api-v1-livechat-department-unarchive-_id
       description: |-
-        Use this endpoint to unarchive a department. The department returns to the list of departments, but it stays disabled because archiving a department also disables it. To enable the department again, use the <a href='https://developer.rocket.chat/apidocs/update-department' target='_blank'>Update Department</a> endpoint and set `enabled` to `true`.
+        Use this endpoint to unarchive a department. The department returns to the list of departments, but it stays disabled because archiving a department also disables it. To enable the department again, use the <a href='https://docs.rocket.chat/apidocs/update-department' target='_blank'>Update Department</a> endpoint and set `enabled` to `true`.
 
         Permission required: `manage-livechat-departments`
       parameters:
@@ -8076,7 +8076,7 @@ paths:
         - $ref: '#/components/parameters/AuthToken'
         - $ref: '#/components/parameters/UserId'
       requestBody:
-        description: 'An array of objects containing the `_id` and `value` of the settings to be updated. See <a href="https://developer.rocket.chat/apidocs/get-livechat-appearance" target="_blank">Get LiveChat Appearance</a> example response for the `_id` of each setting.'
+        description: 'An array of objects containing the `_id` and `value` of the settings to be updated. See <a href="https://docs.rocket.chat/apidocs/get-livechat-appearance" target="_blank">Get LiveChat Appearance</a> example response for the `_id` of each setting.'
         content:
           application/json:
             schema:
@@ -13768,7 +13768,7 @@ paths:
 
         Permission required: `view-l-room`
 
-        The response does not include the visitor `token`. To obtain a token, register or update the visitor using <a href='https://developer.rocket.chat/apidocs/register-a-new-livechat-visitor' target='_blank'>Register a New Livechat Visitor</a>, which returns the token in the response.
+        The response does not include the visitor `token`. To obtain a token, register or update the visitor using <a href='https://docs.rocket.chat/apidocs/register-livechat-visitor' target='_blank'>Register a New Livechat Visitor</a>, which returns the token in the response.
 
         The response may include `externalIds` when the visitor has been linked to an external system by an omnichannel app (e.g. WhatsApp BSUID). This field cannot be set through REST registration endpoints.
 
@@ -16296,7 +16296,7 @@ components:
       schema:
         type: integer
       example: 50
-      description: 'Number of items to "skip" in the query, i.e. requests return count items, skipping the first offset items. Refer to the [official documentation](https://developer.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
+      description: 'Number of items to "skip" in the query, i.e. requests return count items, skipping the first offset items. Refer to the [official documentation](https://docs.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
     count:
       name: count
       in: query
@@ -16304,14 +16304,14 @@ components:
       schema:
         type: integer
       example: 25
-      description: 'The number of items to return. Refer to the [official documentation](https://developer.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
+      description: 'The number of items to return. Refer to the [official documentation](https://docs.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
     sort:
       name: sort
       in: query
       required: false
       schema:
         format: object
-      description: 'List of fields to order by, and in which direction. JSON object, with properties listed in desired order, with values of 1 for ascending, or -1 for descending. For example, sort = `{"value": -1, "_id": 1}`. Refer to the [official documentation](https://developer.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
+      description: 'List of fields to order by, and in which direction. JSON object, with properties listed in desired order, with values of 1 for ascending, or -1 for descending. For example, sort = `{"value": -1, "_id": 1}`. Refer to the [official documentation](https://docs.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
   schemas: {}
   responses:
     trueSuccess:
