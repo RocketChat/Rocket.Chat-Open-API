@@ -111,7 +111,7 @@ paths:
                         type: array
                         items:
                           type: string
-                          description: For default Rocket.Chat roles, you can enter the role names such as `admin`, `user`, `owner`, etc. If you are updating the permissions for a custom role, enter the custom role ID instead of the role name. Use the <a href='https://developer.rocket.chat/apidocs/get-roles' target='_blank'>Get Roles</a> endpoint to get the list of roles with IDs in your workspace.
+                          description: For default Rocket.Chat roles, you can enter the role names such as `admin`, `user`, `owner`, etc. If you are updating the permissions for a custom role, enter the custom role ID instead of the role name. Use the <a href='https://docs.rocket.chat/apidocs/get-roles' target='_blank'>Get Roles</a> endpoint to get the list of roles with IDs in your workspace.
                           example: admin
               required:
                 - permissions
@@ -1455,7 +1455,7 @@ paths:
                     A valid JSON object of key-value pairs consisting of additional fields to be
                     added during user registration. By default, the value is `undefined`.
                     To save custom fields, you must first define them in the [workspace admin settings](https://docs.rocket.chat/use-rocket.chat/workspace-administration/settings/accounts/custom-fields).
-                    For information on how to view the custom fields, see the [Get Users List](https://developer.rocket.chat/reference/api/rest-api/endpoints/user-management/users-endpoints/get-users-list) endpoint.
+                    For information on how to view the custom fields, see the [Get Users List](https://docs.rocket.chat/apidocs/get-users-list) endpoint.
       responses:
         '200':
           description: OK
@@ -1694,7 +1694,7 @@ paths:
           required: true
           description: >-
             Enter the 2FA code. This parameter is required if 2FA is enabled in your workspace.
-            See the <a href="https://developer.rocket.chat/apidocs/introduction-to-two-factor-authentication" target="_blank">Introduction to Two-Factor Authentication</a> document for details.
+            See the <a href="https://docs.rocket.chat/apidocs/two-factor-authentication-api" target="_blank">Introduction to Two-Factor Authentication</a> document for details.
           schema:
             type: string
           example: '148750'
@@ -1788,7 +1788,7 @@ paths:
                       description: |-
                         Any custom fields the user should have on their account.
                         To save custom fields, you must first define the custom fields in the admin panel (Manage > Workspace > Settings > Accounts > Registration > Custom Fields). For details on how to configure this field, see [Custom Fields](https://docs.rocket.chat/use-rocket.chat/workspace-administration/settings/accounts/custom-fields).
-                        For information on how to view the custom fields, see the [Get Users List](https://developer.rocket.chat/reference/api/rest-api/endpoints/user-management/users-endpoints/get-users-list) endpoint.
+                        For information on how to view the custom fields, see the [Get Users List](https://docs.rocket.chat/apidocs/get-users-list) endpoint.
                 confirmRelinquish:
                   type: boolean
                   default: false
@@ -3742,7 +3742,7 @@ paths:
         - Users
       summary: Create Users Token
       description: |-        
-        As a workspace admin, you can create temporary authentication tokens for users. This is the same type of session authentication token a user gets via <a href="https://developer.rocket.chat/apidocs/login-with-username-and-password" target="_blank">login</a> and expires the same way.
+        As a workspace admin, you can create temporary authentication tokens for users. This is the same type of session authentication token a user gets via <a href="https://docs.rocket.chat/apidocs/login-with-username-and-password" target="_blank">login</a> and expires the same way.
         * To use this endpoint, you must set a secret with the `CREATE_TOKENS_FOR_USERS_SECRET` <a href="https://docs.rocket.chat/docs/deployment-environment-variables" target="_blank">environment variable</a> in your deployment configuration. This secret will be used to authorize all requests made to this endpoint.
         * For SaaS workspaces, <a href="https://desk.rocket.chat/portal/en/signin" target="_blank">contact</a> support to set this variable.
         * Permission required: `user-generate-access-token`. This permission is required only when you generate a token for another user; it is not required when you generate a token for your own account.
@@ -4745,7 +4745,7 @@ paths:
       description: |-
         Permission required: `create-personal-access-tokens`. 
         
-        * This endpoint requires <a href="https://developer.rocket.chat/apidocs/introduction-to-two-factor-authentication" target="_blank">two-factor authentication</a>.
+        * This endpoint requires <a href="https://docs.rocket.chat/apidocs/two-factor-authentication-api" target="_blank">two-factor authentication</a>.
         
         * Note that the generated access tokens are irrecoverable, so storing them safely is essential. If a token is lost or forgotten, it can be regenerated or deleted.
         * When making calls to the API that mandate authentication, include the generated token in the `X-Auth-Token` header and your user ID in the `X-User-Id` header to authenticate the requests.
@@ -6728,7 +6728,7 @@ components:
       in: header
       description: >-
         Enter the 2FA code. This parameter is required if 2FA is enabled in your workspace.
-        See the <a href="https://developer.rocket.chat/apidocs/introduction-to-two-factor-authentication" target="_blank">Introduction to Two-Factor Authentication</a> document for details.
+        See the <a href="https://docs.rocket.chat/apidocs/two-factor-authentication-api" target="_blank">Introduction to Two-Factor Authentication</a> document for details.
       schema:
         type: string
       example: '148750'
@@ -6747,7 +6747,7 @@ components:
       example: 50
       description: >-
         Number of items to "skip" in the query, i.e. requests return count
-        items, skipping the first offset items. Refer to the [official documentation](https://developer.rocket.chat/apidocs/query-parameters#pagination) to learn more.
+        items, skipping the first offset items. Refer to the [official documentation](https://docs.rocket.chat/apidocs/query-parameters#pagination) to learn more.
     sort:
       name: sort
       in: query
@@ -6756,7 +6756,7 @@ components:
       description: >-
         List of fields to order by, and in which direction. JSON object, with
         properties listed in desired order, with values of 1 for ascending, or
-        -1 for descending. For example, {"value": -1, "_id": 1}. Refer to the [official documentation](https://developer.rocket.chat/apidocs/query-parameters#pagination) to learn more.
+        -1 for descending. For example, {"value": -1, "_id": 1}. Refer to the [official documentation](https://docs.rocket.chat/apidocs/query-parameters#pagination) to learn more.
     count:
       name: count
       in: query
@@ -6764,7 +6764,7 @@ components:
       schema:
         type: integer
       example: 50
-      description: 'How many items to return. Refer to the [official documentation](https://developer.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
+      description: 'How many items to return. Refer to the [official documentation](https://docs.rocket.chat/apidocs/query-parameters#pagination) to learn more.'
   responses:
     authorizationError:
       description: Unauthorized

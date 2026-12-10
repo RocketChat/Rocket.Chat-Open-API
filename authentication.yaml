@@ -20,13 +20,13 @@ info:
 
   #   2.  **personal access token**
 
-  #       [Personal Access Tokens](https://docs.rocket.chat/use-rocket.chat/user-guides/user-panel/account#personal-access-tokens) are permanent authentication tokens that users can generate for themselves to access the API securely without exposing their primary credentials. Visit the Get [Personal Access Tokens API guide](https://developer.rocket.chat/reference/api/rest-api/endpoints/user-management/users-endpoints/generatepersonalaccesstoken) for more details.
+  #       [Personal Access Tokens](https://docs.rocket.chat/use-rocket.chat/user-guides/user-panel/account#personal-access-tokens) are permanent authentication tokens that users can generate for themselves to access the API securely without exposing their primary credentials. Visit the Get [Personal Access Tokens API guide](https://docs.rocket.chat/apidocs/generate-personal-access-token) for more details.
 
 #     The following 2FA introduction is under the 2FA section in the published API documentation
 
 #      ## Two-Factor Authentication
 
-#    Rocket.Chat offers various methods for two-factor authentication in a workspace. Refer to the official [Two-Factor Authentication guide](https://developer.rocket.chat/getting-started/two-factor-authentication) for more details.
+#    Rocket.Chat offers various methods for two-factor authentication in a workspace. Refer to the official [Two-Factor Authentication guide](https://docs.rocket.chat/docs/two-factor-authentication) for more details.
 
 #    When making requests to endpoints that require two-factor authentication, add the following headers to the request:
 
