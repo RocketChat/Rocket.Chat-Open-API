@@ -655,6 +655,19 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/trueSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+              examples:
+                Missing Value:
+                  value:
+                    success: false
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-settings-_id
@@ -677,13 +690,20 @@ paths:
             editor: 'color' }
           ```
 
-          And also to trigger a action-button, use:
-          ```json
-          { execute: true }
-          ```
+          From Rocket.Chat 9.2.0, this endpoint no longer accepts `{ execute: true }` to trigger an action button. A request that sends `execute` without `value` returns a `400` response. Call the endpoint that replaces the button's action instead:
+
+          | Setting `_id` | Replacement endpoint |
+          | ------------- | -------------------- |
+          | `SMTP_Test_Button` | `POST /api/v1/smtp.test` |
+          | `Restart` | `POST /api/v1/server.restart` |
+          | `API_Embed_clear_cache_now` | `POST /api/v1/oembedCache.clear` |
+          | `IRC_Reset_Connection` | `POST /api/v1/ircConnection.reset` |
+          | `SlackBridge_Remove_Channel_Links` | `POST /api/v1/slackbridgeChannelLinks.remove` |
+
           ### Changelog
           | Version      | Description |
           | ---------------- | ------------|
+          |9.2.0             | Removed the `execute` option. Action buttons use their own endpoints. |
           |0.65.0            | Added option to set a color and trigger an action       |
           |0.42.0            | Added       |
       parameters:
@@ -709,10 +729,6 @@ paths:
                   type: string
                   description: 'The editor key, with color value. Required, if color was set.'
                   example: color
-                execute:
-                  type: boolean
-                  description: To trigger a action-button.
-                  example: true
               required:
                 - value
     get:
@@ -1099,6 +1115,54 @@ paths:
                   value:
                     registerData: eyJ1bmlxdWVJZCI6Ilp4N3FXbTNLcDlSdlQ0eUxiIiwid29ya3NwYWNlSWQiOiIiLCJhZGRyZXNzIjoiaHR0cHM6Ly9jaGF0LmV4YW1wbGUuY29tIn0=
                     success: true
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          $ref: '#/components/responses/forbiddenError'
+  /api/v1/cloud.syncWorkspace:
+    post:
+      tags:
+        - Cloud
+      summary: Sync Workspace with Cloud
+      description: |-
+        Syncs the workspace with <a href="https://docs.rocket.chat/docs/rocketchat-cloud" target="_blank">Rocket.Chat Cloud</a>. The endpoint allows 2 requests per minute.
+
+        If the workspace has an offline (air-gapped) license, the endpoint still tries to reach Rocket.Chat Cloud. If the connection fails, it returns `error-cloud-sync-airgapped`.
+
+        Permission required: `manage-cloud`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added the sync attempt for workspaces with an offline license, and the `error-cloud-sync-airgapped` error. |
+        | 6.5.0   | Added       |
+      operationId: post-api-v1-cloud.syncWorkspace
+      parameters:
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-Auth-Token'
+      responses:
+        '200':
+          $ref: '#/components/responses/trueSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Cloud Unreachable with an Offline License:
+                  value:
+                    success: false
+                    error: error-cloud-sync-airgapped
+                Sync Failed:
+                  value:
+                    success: false
+                    error: Error during workspace sync
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -4959,6 +5023,25 @@ paths:
                         ringingAt:
                           type: string
                           description: When the member was last rung.
+                        federation:
+                          type: object
+                          description: Where the member publishes their media. Returned for members of a call in a federated room.
+                          properties:
+                            serverName:
+                              type: string
+                              description: The server name of the member's homeserver.
+                            transport:
+                              type: string
+                              description: Identifies the LiveKit server that the member publishes on. Use this value and `serverName` to request a token from `video-conference.federatedToken`.
+                            livekitIdentity:
+                              type: string
+                              description: The LiveKit identity that the member publishes as.
+                            handRaisedAt:
+                              type: string
+                              description: When a member of another server raised their hand. Not returned for members of this server.
+                            local:
+                              type: boolean
+                              description: Whether the member belongs to this server.
                   messages:
                     type: object
                     properties:
@@ -5005,6 +5088,16 @@ paths:
                       embedded:
                         type: boolean
                         description: Whether the provider renders the call embedded in Rocket.Chat instead of opening an external URL.
+                  federation:
+                    type: object
+                    description: The MatrixRTC session that the call belongs to. Returned only for calls in a federated room.
+                    properties:
+                      mrid:
+                        type: string
+                        description: The Matrix room ID.
+                      slotId:
+                        type: string
+                        description: The ID of the session's slot in the Matrix room.
                   chatAccess:
                     type: object
                     description: Where the call chat is and which conference members cannot read it.
@@ -5082,7 +5175,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'must have required property ''callId'' [error-invalid-params]'
+                    error: must have required property 'callId'
                     errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
@@ -5095,6 +5188,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Added `federation` to the call and to the entries in `users`, for calls in federated rooms. |
         | 8.9.0   | Added `chatAccess` and member status fields in `users`. |
       parameters:
         - $ref: '#/components/parameters/X-User-Id'
@@ -5198,12 +5292,39 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'must have required property ''roomId'' [error-invalid-params]'
+                    error: must have required property 'roomId'
                     errorType: error-invalid-params
+                Not Joined to the Federated Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
+                Federated Calls Disabled:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-disabled
+                LiveKit Provider Required:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-requires-livekit
+                Federated Room Not Ready:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-room-not-ready
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-video-conference.start
-      description: 'Use this endpoint to begin a video call in a specific room. Rate limiting: 3 requests per 60000ms. Permission required: `call-management`.'
+      description: |-
+        Use this endpoint to begin a video call in a specific room. Rate limiting: 3 requests per 60000ms. Permission required: `call-management`.
+
+        In a federated room:
+        * Only a user joined to the room can start a call. Otherwise, the request fails with `error-videoconf-federation-non-member`.
+        * The **Allow video calls in federated rooms** setting (`Federation_Service_MatrixRTC_Enabled`) must be enabled, and LiveKit must be the active video conference provider.
+        * If a call is already running in the room, the response returns that call instead of starting another one.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added support for calls in federated rooms. A user who is not joined to the room is refused with `error-videoconf-federation-non-member`. |
       parameters:
         - $ref: '#/components/parameters/X-User-Id'
         - $ref: '#/components/parameters/X-Auth-Token'
@@ -5282,19 +5403,24 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'must have required property ''callId'' [error-invalid-params]'
+                    error: must have required property 'callId'
                     errorType: error-invalid-params
+                Not Joined to the Federated Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
         '401':
           $ref: '#/components/responses/authorizationError'
       operationId: post-api-v1-video-conference.join
       description: |-
         Join a specific video conference. Rate limiting: 2 requests per 5000ms. This endpoint also allows anonymous access for guest users.
 
-        Members of the conference can join it even without access to the conference's room. For providers that render the call embedded in Rocket.Chat, `url` is returned empty.
+        Members of the conference can join it even without access to the conference's room, except in a federated room, where a user who is not joined to the room is refused with `error-videoconf-federation-non-member`. For providers that render the call embedded in Rocket.Chat, `url` is returned empty.
 
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | A user who is not joined to the room of a federated call is refused with `error-videoconf-federation-non-member`. |
         | 8.9.0   | Added `callId` and `rid`, and an empty `url` for embedded providers. |
       requestBody:
         content:
@@ -5386,11 +5512,12 @@ paths:
       description: |-
         Records that you declined the call. Only your own membership is updated; the call keeps running for everyone else, and you can still join it later.
 
-        You must be a member of the conference or have access to the conference's room or discussion. Requests are limited to 10 per minute per client IP address.
+        You must be a member of the conference or have access to the conference's room or discussion. In a federated room, a user who is not a member of the conference must be joined to the room. Otherwise, the request fails with `error-videoconf-federation-non-member`. Requests are limited to 10 per minute per client IP address.
 
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | A user who is neither a member of a federated conference nor joined to its room is refused with `error-videoconf-federation-non-member`. |
         | 8.9.0   | Added       |
       operationId: post-api-v1-video-conference.decline
       parameters:
@@ -5434,8 +5561,12 @@ paths:
                 Missing Parameter:
                   value:
                     success: false
-                    error: 'must have required property ''callId'' [error-invalid-params]'
+                    error: must have required property 'callId'
                     errorType: error-invalid-params
+                Not Joined to the Federated Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
         '401':
           $ref: '#/components/responses/authorizationError'
         '404':
@@ -5717,11 +5848,14 @@ paths:
 
         The response lists the user IDs of the members that were added. Users who are already members, usernames that do not exist, and calls that have ended result in no additions.
 
+        In a federated room, only users joined to the room can be added. An invitation to the room is not enough. If any of the users is not joined, the request fails with `error-videoconf-federation-non-member` and nobody is added.
+
         You must be a member of the conference or have access to the conference's room or discussion. Requests are limited to 5 per minute per client IP address.
 
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Users who are not joined to the room of a federated call are refused with `error-videoconf-federation-non-member`. |
         | 8.9.0   | Added       |
       operationId: post-api-v1-video-conference.add-participants
       parameters:
@@ -5803,8 +5937,12 @@ paths:
                 Missing Parameter:
                   value:
                     success: false
-                    error: 'must have required property ''callId'' [error-invalid-params]'
+                    error: must have required property 'callId'
                     errorType: error-invalid-params
+                User Not Joined to the Federated Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
         '401':
           $ref: '#/components/responses/authorizationError'
         '404':
@@ -5915,11 +6053,14 @@ paths:
       description: |-
         Gives the conference members who cannot read the call chat access to it, and returns the ID of the room that holds the chat afterwards. If every member already has access, the current chat room ID is returned and nothing changes. When the selected `mode` is not allowed, the request fails with `error-not-allowed`.
 
+        In a federated call, a request that would move the chat to a discussion fails with `error-videoconf-federated-discussion`.
+
         You must be a member of the conference or have access to the conference's room or discussion. Requests are limited to 5 per minute per client IP address.
 
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | The `discussion` mode is refused in federated calls with `error-videoconf-federated-discussion`. |
         | 8.9.0   | Added       |
       operationId: post-api-v1-video-conference.share-chat
       parameters:
@@ -5990,8 +6131,12 @@ paths:
                 Missing Parameter:
                   value:
                     success: false
-                    error: 'must have required property ''callId'' [error-invalid-params]'
+                    error: must have required property 'callId'
                     errorType: error-invalid-params
+                Discussion Not Available in Federated Calls:
+                  value:
+                    success: false
+                    error: error-videoconf-federated-discussion
         '401':
           $ref: '#/components/responses/authorizationError'
         '404':
@@ -6091,6 +6236,465 @@ paths:
                         declined: false
                         ringingAt: '2026-09-23T10:00:02.000Z'
                     success: true
+        '401':
+          $ref: '#/components/responses/authorizationError'
+  /api/v1/video-conference.federatedToken:
+    get:
+      tags:
+        - Video Conference
+      summary: Get a Token for Another Server in a Federated Video Conference
+      # <!-- TODO: confirm which plans include the `federation` and `video-conference-native` license modules, and that the Premium tag fits video-conference.federatedToken, video-conference.hand, and video-conference.reaction -->
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Gets a subscribe-only LiveKit token for the media server of another homeserver in a federated call. Use the token to receive the media of the members that homeserver hosts. You must be joined to the call's room, and an invitation to the room is not enough.
+
+        Requests are limited to 30 per minute per user and 300 per minute per client IP address.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added       |
+      operationId: get-api-v1-video-conference.federatedToken
+      parameters:
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-Auth-Token'
+        - name: callId
+          in: query
+          required: true
+          description: The ID of the federated video conference call.
+          schema:
+            type: string
+            minLength: 1
+          example: 697887e3c8b0533020781a4a
+        - name: serverName
+          in: query
+          required: true
+          description: The server name of the other homeserver. Use the `federation.serverName` value of a member in `users`, from the `video-conference.info` response.
+          schema:
+            type: string
+            minLength: 1
+          example: chat.example.org
+        - name: transport
+          in: query
+          required: true
+          description: Identifies the LiveKit server that the members publish on. Use the `federation.transport` value of the same member.
+          schema:
+            type: string
+            minLength: 1
+          example: 'https://chat.example.org/matrixrtc/livekit-jwt'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  serverUrl:
+                    type: string
+                    description: The URL of the other homeserver's LiveKit server.
+                  token:
+                    type: string
+                    description: The subscribe-only LiveKit token.
+                  success:
+                    type: boolean
+              examples:
+                Success Example:
+                  value:
+                    serverUrl: 'wss://livekit.example.org'
+                    token: example-livekit-token
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Missing Parameter:
+                  value:
+                    success: false
+                    error: must have required property 'callId'
+                    errorType: error-invalid-params
+                Call Not Running:
+                  value:
+                    success: false
+                    error: error-videoconf-invalid-call
+                Not a Federated Call:
+                  value:
+                    success: false
+                    error: error-videoconf-not-federated
+                Not Joined to the Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          description: Forbidden. You are neither a member of the conference nor able to access its room.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Permission Error:
+                  value:
+                    success: false
+                    error: You are not allowed to do this
+                    errorType: error-forbidden
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Rate Limit Exceeded:
+                  value:
+                    success: false
+                    error: 'Too many requests. Please slow down. You must wait 42 seconds before trying this endpoint again. [error-too-many-requests]'
+        '500':
+          description: Internal Server Error. The other homeserver did not return a token, no member publishes on the requested server, or calls in federated rooms are disabled.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Token Request Failed:
+                  value:
+                    success: false
+                    error: error-videoconf-federated-token-failed
+  /api/v1/video-conference.hand:
+    post:
+      tags:
+        - Video Conference
+      summary: Raise or Lower a Hand in a Federated Video Conference
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Tells the other servers in a federated call that you raised or lowered your hand. Members of your own server are notified through the call itself, not by this endpoint. You can lower your hand even when calls in federated rooms are disabled.
+
+        You must be joined to the call's room, and an invitation to the room is not enough. You must also have joined the call. Requests are limited to 30 per minute per client IP address.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added       |
+      operationId: post-api-v1-video-conference.hand
+      parameters:
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-Auth-Token'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - callId
+                - raised
+              additionalProperties: false
+              properties:
+                callId:
+                  type: string
+                  minLength: 1
+                  description: The ID of the federated video conference call.
+                  example: 697887e3c8b0533020781a4a
+                raised:
+                  type: boolean
+                  description: Set to `true` to raise your hand, or `false` to lower it.
+                  example: true
+            examples:
+              Example:
+                value:
+                  callId: 697887e3c8b0533020781a4a
+                  raised: true
+      responses:
+        '200':
+          $ref: '#/components/responses/trueSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Missing Parameter:
+                  value:
+                    success: false
+                    error: must have required property 'callId'
+                    errorType: error-invalid-params
+                Call Not Running:
+                  value:
+                    success: false
+                    error: error-videoconf-invalid-call
+                Not a Federated Call:
+                  value:
+                    success: false
+                    error: error-videoconf-not-federated
+                Not Joined to the Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          description: Forbidden. You are neither a member of the conference nor able to access its room.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Permission Error:
+                  value:
+                    success: false
+                    error: You are not allowed to do this
+                    errorType: error-forbidden
+        '500':
+          description: Internal Server Error. The other servers could not be notified, you have not joined the call, or you raised your hand while calls in federated rooms are disabled.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Signal Failed:
+                  value:
+                    success: false
+                    error: error-videoconf-federated-signal-failed
+  /api/v1/video-conference.reaction:
+    post:
+      tags:
+        - Video Conference
+      summary: Send a Reaction in a Federated Video Conference
+      description: |-
+        <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/premium.svg" alt="Premium tag" style="display: block; margin: auto;"></div>
+
+        Shows your reaction to the members of other servers in a federated call. Members of your own server receive the reaction through the call itself, not from this endpoint.
+
+        You must be joined to the call's room, and an invitation to the room is not enough. You must also have joined the call. Requests are limited to 60 per minute per client IP address.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added       |
+      operationId: post-api-v1-video-conference.reaction
+      parameters:
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-Auth-Token'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - callId
+                - emoji
+              additionalProperties: false
+              properties:
+                callId:
+                  type: string
+                  minLength: 1
+                  description: The ID of the federated video conference call.
+                  example: 697887e3c8b0533020781a4a
+                emoji:
+                  type: string
+                  minLength: 1
+                  maxLength: 32
+                  pattern: '\S'
+                  description: The emoji to show, as a Unicode character. Enter between 1 and 32 characters, with at least one that is not a space.
+                  example: "\U0001F44D"
+            examples:
+              Example:
+                value:
+                  callId: 697887e3c8b0533020781a4a
+                  emoji: "\U0001F44D"
+      responses:
+        '200':
+          $ref: '#/components/responses/trueSuccess'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Missing Parameter:
+                  value:
+                    success: false
+                    error: must have required property 'callId'
+                    errorType: error-invalid-params
+                Call Not Running:
+                  value:
+                    success: false
+                    error: error-videoconf-invalid-call
+                Not a Federated Call:
+                  value:
+                    success: false
+                    error: error-videoconf-not-federated
+                Not Joined to the Room:
+                  value:
+                    success: false
+                    error: error-videoconf-federation-non-member
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          description: Forbidden. You are neither a member of the conference nor able to access its room.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Permission Error:
+                  value:
+                    success: false
+                    error: You are not allowed to do this
+                    errorType: error-forbidden
+        '500':
+          description: Internal Server Error. The other servers could not be notified, you have not joined the call, or calls in federated rooms are disabled.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Signal Failed:
+                  value:
+                    success: false
+                    error: error-videoconf-federated-signal-failed
+  /api/v1/video-conference.backgroundEffects:
+    get:
+      tags:
+        - Video Conference
+      summary: Get Video Conference Background Effects Files
+      description: |-
+        Gets the paths of the files that the native video conference client uses to apply background effects: the segmentation runtime, the segmentation model, and the preset background pictures. Each path is relative to the workspace URL and includes the version of the file. Requests are limited to 3 per 1000ms.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added       |
+      operationId: get-api-v1-video-conference.backgroundEffects
+      parameters:
+        - $ref: '#/components/parameters/X-User-Id'
+        - $ref: '#/components/parameters/X-Auth-Token'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  runtime:
+                    type: string
+                    description: The path of the folder that contains the segmentation runtime files.
+                  model:
+                    type: string
+                    description: The path of the segmentation model file.
+                  presets:
+                    type: array
+                    description: The preset background pictures.
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: The preset ID.
+                        path:
+                          type: string
+                          description: The path of the picture.
+                  success:
+                    type: boolean
+              examples:
+                Success Example:
+                  value:
+                    runtime: video-conference/background-effects/runtime/0.10.14
+                    model: video-conference/background-effects/model/0123456789abcdef/selfie_segmenter.tflite
+                    presets:
+                      - id: dusk-light
+                        path: video-conference/background-effects/presets/0123456789abcdef/dusk-light.jpg
+                      - id: dusk-dark
+                        path: video-conference/background-effects/presets/fedcba9876543210/dusk-dark.jpg
+                    success: true
+        '400':
+          description: Bad Request. The background effects files are not available in the installation.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+              examples:
+                Files Not Available:
+                  value:
+                    success: false
+                    error: background-effects-not-available
         '401':
           $ref: '#/components/responses/authorizationError'
   /api/v1/media-calls.state:

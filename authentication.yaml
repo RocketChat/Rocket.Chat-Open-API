@@ -249,25 +249,7 @@ paths:
             type: string
       responses:
         '200':
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                  data:
-                    type: object
-                    properties:
-                      message:
-                        type: string
-              examples:
-                Example:
-                  value:
-                    status: success
-                    data:
-                      message: You've been logged out!
+          description: The session is invalidated. The response has no body.
   /api/v1/loginCode.redeem:
     post:
       tags:

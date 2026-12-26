@@ -3800,6 +3800,11 @@ paths:
       description: |-
         Retrieve the conversation transfer history from one department to another.
         Permission required: `view-livechat-rooms`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters and invalid `offset` or `count` values return `400`. |
       operationId: 'get-api-v1-livechat-transfer.history-:rid'
       parameters:
         - name: rid
@@ -3899,6 +3904,8 @@ paths:
                       success: true
                     total: 0
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -4980,6 +4987,7 @@ paths:
         ### Changelog
         | Version      | Description |
         | ---------------- | ------------|
+        |9.2.0             | Unknown query parameters and `includeAgents` values other than `true` and `false` return `400`. |
         |2.2.0             | Added `includeAgents` query parameter|
         |0.42.0            | Added       |
       operationId: 'get-api-v1-livechat-department-:_id'
@@ -5064,6 +5072,8 @@ paths:
                         order: 0
                         _updatedAt: '2016-12-13T17:22:19.169Z'
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -5311,6 +5321,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters, and `onlyMyDepartments` or `showArchived` values other than `true` and `false`, return `400`. Validation error messages changed. |
         |9.0.0   | Removed the `conditions` field from the `selector` parameter.       |
         | 8.8.0   | Deprecated the `conditions` field in the `selector` parameter. |
       operationId: get-api-v1-livechat-department.autocomplete
@@ -5373,11 +5384,14 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: The 'selector' param is required
+                    error: must have required property 'selector'
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
       tags:
@@ -5533,6 +5547,7 @@ paths:
         ### Changelog
         | Version      | Description |
         | ---------------- | ------------|
+        | 9.2.0   | `ids` accepts a single value. Unknown query parameters return `400`. Validation error messages changed. |
         |9.0.0   | Removed the `fields` parameter.       |
       operationId: get-api-v1-livechat-department.listByIds
       parameters:
@@ -5540,10 +5555,15 @@ paths:
         - $ref: '#/components/parameters/UserId'
         - name: ids
           in: query
-          description: The department ID.
+          description: The department IDs. To send more than one, repeat the parameter.
           required: true
           schema:
-            type: string
+            type: array
+            items:
+              type: string
+          example:
+            - 4LCeYmCHHnQ3EDBgf
+            - CAJioQNAvLnYWTy8i
       responses:
         '200':
           description: OK
@@ -5674,15 +5694,19 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: The 'ids' param is required
+                    error: must have required property 'ids'
+                    errorType: error-invalid-params
                 Example 2:
                   value:
                     success: false
-                    error: The 'ids' param must be an array
+                    error: must NOT have additional properties
+                    errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -8142,6 +8166,11 @@ paths:
 
         Retrieves all the <a href='https://docs.rocket.chat/docs/business-hours' target='_blank'>business hours</a> attached to a workspace.
         Permission required: `view-livechat-business-hours`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters and invalid `offset` or `count` values return `400`. |
       operationId: get-api-v1-livechat-business-hours
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -8524,6 +8553,8 @@ paths:
                     offset: 0
                     total: 2
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -9207,6 +9238,11 @@ paths:
       description: |-
         Retrieves the status of chats per agent for a specific time duration.
         Permission required: `view-livechat-manager`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Every agent entry includes `open`, `closed`, and `onhold`. |
       operationId: get-api-v1-livechat-analytics-dashboards-charts-chats-per-agent
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -9229,6 +9265,8 @@ paths:
                         type: integer
                       closed:
                         type: integer
+                      onhold:
+                        type: integer
                   success:
                     type: boolean
               examples:
@@ -9237,12 +9275,15 @@ paths:
                     test.cat:
                       open: 1
                       closed: 4
+                      onhold: 0
                     kim.jane:
                       open: 1
                       closed: 3
+                      onhold: 1
                     lee.keith:
                       open: 0
                       closed: 4
+                      onhold: 0
                     success: true
         '400':
           $ref: '#/components/responses/startendError'
@@ -10019,6 +10060,7 @@ paths:
         ### Changelog
         | Version | Description  |
         | ------- |--------------|
+        | 9.2.0   | Unknown body fields return `400`. Validation error messages changed. |
         | 5.0.0  | Added         |
       operationId: put-api-v1-livechat-inquiry.setSLA
       parameters:
@@ -10059,11 +10101,14 @@ paths:
                     type: boolean
                   error:
                     type: string
+                  errorType:
+                    type: string
               examples:
                 Example 1:
                   value:
                     success: false
-                    error: The 'roomId' param is required
+                    error: must have required property 'roomId'
+                    errorType: error-invalid-params
                 Example 2:
                   value:
                     success: false
@@ -10945,6 +10990,11 @@ paths:
 
         Retrieves a list of <a href='https://docs.rocket.chat/docs/monitors' target='_blank'>monitors</a>.
         Permission required: `manage-livechat-monitors`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters and invalid `offset` or `count` values return `400`. |
       operationId: get-api-v1-livechat-monitors
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -11021,6 +11071,8 @@ paths:
                     offset: 0
                     total: 2
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -11515,6 +11567,11 @@ paths:
         At least one of the following permissions is required:
           * `view-l-room`
           * `manage-livechat-tags`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters, invalid `offset` or `count` values, and `viewAll` values other than `true` and `false` return `400`. |
       operationId: get-api-v1-livechat-tags
       parameters:
         - $ref: '#/components/parameters/AuthToken'
@@ -11615,6 +11672,8 @@ paths:
                     offset: 0
                     total: 4
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -12109,6 +12168,8 @@ paths:
                     offset: 0
                     total: 7
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -12118,6 +12179,11 @@ paths:
         <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/Enterprise%20tag.svg" alt="Enterprise" style="display: block; margin: auto;"></div>
 
         Permission required: `manage-livechat-units`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters and invalid `offset` or `count` values return `400`. |
       parameters:
         - $ref: '#/components/parameters/AuthToken'
         - $ref: '#/components/parameters/UserId'
@@ -12523,6 +12589,8 @@ paths:
                     offset: 0
                     total: 1
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -12531,6 +12599,11 @@ paths:
         <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/Enterprise%20tag.svg" alt="Enterprise" style="display: block; margin: auto;"></div>
 
         Permission required: `manage-livechat-units`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Unknown query parameters, invalid `offset` or `count` values, and `onlyMyDepartments` values other than `true` and `false` return `400`. |
       tags:
         - Omnichannel Units
       parameters:
@@ -12654,6 +12727,8 @@ paths:
                     offset: 0
                     total: 1
                     success: true
+        '400':
+          $ref: '#/components/responses/invalidParamsError'
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
@@ -12662,6 +12737,11 @@ paths:
         <div style="text-align: center; margin: 1rem 0 1rem 0;"><img src="https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/main/images/Enterprise%20tag.svg" alt="Enterprise" style="display: block; margin: auto;"></div>
 
         Permission required: `manage-livechat-units`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Query parameters other than `offset` and `count`, and invalid values for them, return `400`. |
       tags:
         - Omnichannel Units
       parameters:
@@ -14523,6 +14603,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | `status` values other than `online`, `away`, `offline`, `busy`, and `disabled` return `400`. Validation error messages changed. |
         | 9.1.0   | Unknown top-level body fields return `400`. Validation error messages changed. |
         | 0.74.0  | Added       |
       operationId: post-api-v1-livechat-visitors.status
@@ -14563,12 +14644,17 @@ paths:
                 Missing Token:
                   value:
                     success: false
-                    error: 'must have required property ''token'' [error-invalid-params]'
+                    error: must have required property 'token'
                     errorType: error-invalid-params
                 Missing Status:
                   value:
                     success: false
-                    error: 'must have required property ''status'' [error-invalid-params]'
+                    error: must have required property 'status'
+                    errorType: error-invalid-params
+                Invalid Status:
+                  value:
+                    success: false
+                    error: must be equal to one of the allowed values
                     errorType: error-invalid-params
                 Invalid Visitor Token:
                   value:
@@ -14578,12 +14664,12 @@ paths:
                 Invalid Field Type:
                   value:
                     success: false
-                    error: 'must be string [error-invalid-params]'
+                    error: must be string
                     errorType: error-invalid-params
                 Unknown Body Property:
                   value:
                     success: false
-                    error: 'must NOT have additional properties [error-invalid-params]'
+                    error: must NOT have additional properties
                     errorType: error-invalid-params
       requestBody:
         content:
@@ -14597,7 +14683,13 @@ paths:
                   example: 54fc5544030bcecda0533
                 status:
                   type: string
-                  description: The visitor's new status. Use `online`, `away`, `busy`, or `offline`.
+                  enum:
+                    - online
+                    - away
+                    - offline
+                    - busy
+                    - disabled
+                  description: The visitor's new status. Use `online`, `away`, `offline`, `busy`, or `disabled`.
                   example: busy
               required:
                 - token
@@ -16343,6 +16435,25 @@ components:
               value:
                 success: false
                 error: You must be logged in to do this.
+    invalidParamsError:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              error:
+                type: string
+              errorType:
+                type: string
+          examples:
+            Unknown Parameter:
+              value:
+                success: false
+                error: must NOT have additional properties
+                errorType: error-invalid-params
     permissionError:
       description: Forbidden
       content:

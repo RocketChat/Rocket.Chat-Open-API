@@ -1023,11 +1023,12 @@ paths:
         - Chat
       summary: Get Discussions of A Room
       description: |-
-        Gets the <a href='https://docs.rocket.chat/docs/discussions' target='_blank'>discussions</a> in a room. 
+        Gets the <a href='https://docs.rocket.chat/docs/discussions' target='_blank'>discussions</a> in a room. The list includes discussions started from a message inside another discussion of the room.
 
         ### Changelog
-        | Version      | Description | 
+        | Version      | Description |
         | ---------------- | ------------|
+        |9.2.0   | Returns discussions started from a message inside another discussion of the room.       |
         |9.0.0   | Returns `403` with `errorType: error-forbidden` instead of `400` when the request is refused.       |
         | 2.4.0            | Added       |
       operationId: get-api-v1-chat.getDiscussions
@@ -1037,7 +1038,6 @@ paths:
         - $ref: '#/components/parameters/RoomId'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/count'
-        - $ref: '#/components/parameters/sort'
         - name: text
           in: query
           schema:
@@ -1134,7 +1134,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'The required "roomId" query param is missing. [error-invalid-params]'
+                    error: 'must have required property ''roomId'''
                     errorType: error-invalid-params
         '403':
           description: Forbidden
@@ -1462,7 +1462,13 @@ paths:
         - $ref: '#/components/parameters/RoomId'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/count'
-        - $ref: '#/components/parameters/sort'
+        - name: sort
+          in: query
+          required: false
+          description: Accepted for compatibility. This endpoint does not use it.
+          schema:
+            type: string
+          example: '{"ts": -1}'
       responses:
         '200':
           description: OK
@@ -4864,7 +4870,13 @@ paths:
         - $ref: '#/components/parameters/RoomId'
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/count'
-        - $ref: '#/components/parameters/sort'
+        - name: sort
+          in: query
+          required: false
+          description: Accepted for compatibility. This endpoint does not use it.
+          schema:
+            type: string
+          example: '{"ts": -1}'
         - name: latest
           in: query
           description: The end of time range of messages to retrieve.
@@ -4991,7 +5003,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'must have required property ''roomId'' [error-invalid-params]'
+                    error: 'must have required property ''roomId'''
                     errorType: error-invalid-params
                 Example 2:
                   value:

@@ -26,9 +26,13 @@ paths:
         Permissions required to create outgoing integrations:
         * `manage-outgoing-integrations`
         * `manage-own-outgoing-integrations`
+
+        With only `manage-own-outgoing-integrations`, the `channel` of an outgoing integration can be `all_public_channels`, a room that you are a member of, or your own `@username`. Rooms that you are not a member of, other users, `all_private_groups`, and `all_direct_messages` return `error-invalid-channel`.
+
         ### Changelog
         | Version      | Description |
         | ---------------- | ------------|
+        |9.2.0            | Allowed your own `@username` as the `channel` of an outgoing integration with only `manage-own-outgoing-integrations`.       |
         |9.0.0            | Removed `skipTranspile`.       |
         |8.4.0            | Added `skipTranspile` field to opt-out of Babel transpilation |
         |1.1.0            | Separate permissions in incoming and outgoing.       |
@@ -246,7 +250,7 @@ paths:
                     error: |-
                       must have required property 'type'
                        must have required property 'type'
-                       must match exactly one schema in oneOf [error-invalid-params]
+                       must match exactly one schema in oneOf
                     errorType: error-invalid-params
                 Example 2:
                   value:
@@ -254,7 +258,7 @@ paths:
                     error: |-
                       must have required property 'username'
                        must have required property 'username'
-                       must match exactly one schema in oneOf [error-invalid-params]
+                       must match exactly one schema in oneOf
                     errorType: error-invalid-params
   /api/v1/integrations.get:
     get:
@@ -834,10 +838,13 @@ paths:
         * `manage-own-incoming-integrations`
         * `manage-outgoing-integrations`
         * `manage-own-outgoing-integrations`
-        
+
+        With only `manage-own-outgoing-integrations`, the `channel` of an outgoing integration can be `all_public_channels`, a room that you are a member of, or your own `@username`. Rooms that you are not a member of, other users, `all_private_groups`, and `all_direct_messages` return `error-invalid-channel`.
+
         ### Changelog
-        | Version      | Description | 
+        | Version      | Description |
         | ---------------- | ------------|
+        |9.2.0            | Allowed your own `@username` as the `channel` of an outgoing integration with only `manage-own-outgoing-integrations`.       |
         |9.0.0            | Removed `skipTranspile`.       |
         |8.4.0   | Added `skipTranspile` field to opt-out of Babel transpilation |
         |3.4.0            | Added       |
@@ -1030,7 +1037,7 @@ paths:
                     error: |-
                       must have required property 'type'
                        must have required property 'type'
-                       must match exactly one schema in oneOf [error-invalid-params]
+                       must match exactly one schema in oneOf
                     errorType: error-invalid-params
                 Example 2:
                   value:
@@ -1038,7 +1045,7 @@ paths:
                     error: |-
                       must have required property 'integrationId'
                        must have required property 'type'
-                       must match exactly one schema in oneOf [error-invalid-params]
+                       must match exactly one schema in oneOf
                     errorType: error-invalid-params
                 Example 3:
                   value:
@@ -1208,6 +1215,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Removed the leading `Error,` from the `429` error message. |
         | 9.1.0   | Rate limit keyed by webhook path only, ignoring query string and host. |
       operationId: post-hooks-integrationId-token
       requestBody:
@@ -1254,7 +1262,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'Error, too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
+                    error: 'Too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
     get:
       tags:
         - Incoming Webhooks
@@ -1269,6 +1277,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Removed the leading `Error,` from the `429` error message. |
         | 9.1.0   | Rate limit keyed by webhook path only, ignoring query string and host. |
       operationId: get-hooks-integrationId-token
       responses:
@@ -1300,7 +1309,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'Error, too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
+                    error: 'Too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
   /api/v1/oauth-apps.create:
     post:
       tags:

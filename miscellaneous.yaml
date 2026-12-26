@@ -810,6 +810,104 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
         - $ref: '#/components/parameters/UserId'
+  /api/v1/smtp.test:
+    post:
+      tags:
+        - Mailer
+      summary: Send Test Email
+      description: |-
+        Sends a test email to the email address of the authenticated user, through the SMTP server configured in the workspace. The endpoint allows one request every 1000 milliseconds.
+
+        Permission required: `test-admin-options`
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added. Replaces the `sendSMTPTestEmail` Realtime API method. |
+      operationId: post-api-v1-smtp.test
+      parameters:
+        - $ref: '#/components/parameters/Auth-Token'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        description: The endpoint takes no body parameters. Send an empty JSON object.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+            examples:
+              Example 1:
+                value: {}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    description: The translation key of the result message.
+                  params:
+                    type: array
+                    description: The values to insert in the result message. Contains the email address that the test email was sent to.
+                    items:
+                      type: string
+                  success:
+                    type: boolean
+              examples:
+                Success Example:
+                  value:
+                    message: Sending_your_mail_to_s
+                    params:
+                      - admin@example.com
+                    success: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                No Email Address:
+                  value:
+                    success: false
+                    error: 'Invalid email [error-invalid-email]'
+                    errorType: error-invalid-email
+                Email Not Sent:
+                  value:
+                    success: false
+                    error: 'Error trying to send email: connect ECONNREFUSED 192.0.2.10:587 [error-email-send-failed]'
+                    errorType: error-email-send-failed
+        '401':
+          $ref: '#/components/responses/authorizationError'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Permission Error:
+                  value:
+                    success: false
+                    error: 'User does not have the permissions required for this action'
+                    errorType: error-forbidden
   /api/v1/fingerprint:
     post:
       summary: Update Fingerprint

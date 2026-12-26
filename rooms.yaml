@@ -1110,7 +1110,13 @@ paths:
         - $ref: '#/components/parameters/UserId'
         - $ref: '#/components/parameters/Optional-RoomId'
         - $ref: '#/components/parameters/Optional-RoomName'
-        - $ref: '#/components/parameters/sort'
+        - name: sort
+          in: query
+          required: false
+          description: Accepted for compatibility. This endpoint does not use it.
+          schema:
+            type: string
+          example: '{"ts": -1}'
         - $ref: '#/components/parameters/count'
         - $ref: '#/components/parameters/offset'
         - name: latest
@@ -7491,7 +7497,13 @@ paths:
       tags:
         - Rooms
       summary: Get Room Images
-      description: Retrieves the images of a room that you are a member of.
+      description: |-
+        Retrieves the images of a room that you are a member of.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added the `direction` parameter. In the default direction, the `startingFromId` image is added only to the first page of results. |
       operationId: get-api-v1-rooms.images
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
@@ -7511,6 +7523,20 @@ paths:
           name: startingFromId
           description: Filter images using the file ID.
           allowEmptyValue: true
+        - name: direction
+          in: query
+          required: false
+          description: |-
+            Which images to list, relative to the `startingFromId` image. Defaults to `older`.
+            * `older`: The starting image and the images uploaded before it, newest first.
+            * `newer`: The images uploaded after the starting image, oldest first. The list is empty if `startingFromId` is missing or does not match an image in the room.
+          schema:
+            type: string
+            enum:
+              - older
+              - newer
+            default: older
+          example: newer
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/count'
       responses:
@@ -7649,7 +7675,7 @@ paths:
                 Invalid Params:
                   value:
                     success: false
-                    error: 'must have required property ''roomId'' [error-invalid-params]'
+                    error: must have required property 'roomId'
                     errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
