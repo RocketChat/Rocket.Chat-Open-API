@@ -7674,7 +7674,7 @@ paths:
         '401':
           $ref: '#/components/responses/authorizationError'
         '403':
-          description: Forbidden
+          description: Forbidden. The room doesn't exist or you don't have access to it.
           content:
             application/json:
               schema:
@@ -7687,7 +7687,7 @@ paths:
                   errorType:
                     type: string
               examples:
-                Example 1:
+                No access:
                   value:
                     success: false
                     error: You are not allowed to do this
