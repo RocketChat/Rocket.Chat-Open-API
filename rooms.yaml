@@ -7491,7 +7491,13 @@ paths:
       tags:
         - Rooms
       summary: Get Room Images
-      description: Retrieves the images of a room that you are a member of.
+      description: |-
+        Retrieves the images of a room that you are a member of.
+
+        ### Changelog
+        | Version | Description |
+        | ------- | ----------- |
+        | 9.2.0   | Added the `direction` parameter. |
       operationId: get-api-v1-rooms.images
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
@@ -7509,8 +7515,21 @@ paths:
           example: 666fdecb4ac1a8e6404ededd
           in: query
           name: startingFromId
-          description: Filter images using the file ID.
+          description: The ID of the image to start from. With `older`, the list starts at this image. With `newer`, the list starts after this image.
           allowEmptyValue: true
+        - name: direction
+          in: query
+          description: |-
+            Which images to list relative to `startingFromId`. Defaults to `older`. Any other value returns `400`.
+            * `older`: The `startingFromId` image and images uploaded before it, newest first. If `startingFromId` is omitted or does not match a confirmed image in the room, all confirmed room images are returned, newest first.
+            * `newer`: Images uploaded after the `startingFromId` image, oldest first. The starting image is not included. If `startingFromId` is omitted or does not match a confirmed image in the room, the list is empty.
+          schema:
+            type: string
+            enum:
+              - older
+              - newer
+            default: older
+          example: newer
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/count'
       responses:
