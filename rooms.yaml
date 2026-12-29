@@ -7498,6 +7498,7 @@ paths:
         | Version | Description |
         | ------- | ----------- |
         | 9.2.0   | Added the `direction` parameter. |
+        | 6.8.0   | Added |
       operationId: get-api-v1-rooms.images
       parameters:
         - $ref: '#/components/parameters/Auth-Token'
@@ -7521,7 +7522,7 @@ paths:
           in: query
           description: |-
             Which images to list relative to `startingFromId`. Defaults to `older`. Any other value returns `400`.
-            * `older`: The `startingFromId` image and images uploaded before it, newest first. If `startingFromId` is omitted or does not match a confirmed image in the room, all confirmed room images are returned, newest first.
+            * `older`: The `startingFromId` image and images uploaded before it, newest first. If `startingFromId` is omitted or does not match a confirmed image in the room, all confirmed room images are returned, newest first. From 9.2.0, the starting image is returned only on the first page of results.
             * `newer`: Images uploaded after the `startingFromId` image, oldest first. The starting image is not included. If `startingFromId` is omitted or does not match a confirmed image in the room, the list is empty.
           schema:
             type: string
@@ -7668,10 +7669,29 @@ paths:
                 Invalid Params:
                   value:
                     success: false
-                    error: 'must have required property ''roomId'' [error-invalid-params]'
+                    error: must have required property 'roomId'
                     errorType: error-invalid-params
         '401':
           $ref: '#/components/responses/authorizationError'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+                  errorType:
+                    type: string
+              examples:
+                Example 1:
+                  value:
+                    success: false
+                    error: You are not allowed to do this
+                    errorType: error-forbidden
 
   /api/v1/audit/rooms.members:
     parameters: [ ]
