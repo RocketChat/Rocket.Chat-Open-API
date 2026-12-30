@@ -1208,6 +1208,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Removed the leading `Error,` from the `429` error message. |
         | 9.1.0   | Rate limit keyed by webhook path only, ignoring query string and host. |
       operationId: post-hooks-integrationId-token
       requestBody:
@@ -1254,7 +1255,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'Error, too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
+                    error: 'Too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
     get:
       tags:
         - Incoming Webhooks
@@ -1269,6 +1270,7 @@ paths:
         ### Changelog
         | Version | Description |
         | ------- | ----------- |
+        | 9.2.0   | Removed the leading `Error,` from the `429` error message. |
         | 9.1.0   | Rate limit keyed by webhook path only, ignoring query string and host. |
       operationId: get-hooks-integrationId-token
       responses:
@@ -1300,7 +1302,7 @@ paths:
                 Example 1:
                   value:
                     success: false
-                    error: 'Error, too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
+                    error: 'Too many requests. Please slow down. You must wait 28 seconds before trying this endpoint again. [error-too-many-requests]'
   /api/v1/oauth-apps.create:
     post:
       tags:
